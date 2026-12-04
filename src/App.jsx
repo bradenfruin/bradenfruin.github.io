@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Github, Link as LinkIcon, Mail, FileText, GraduationCap } from "lucide-react";
 import QRCode from "qrcode";
+import { NotebookPage, SlidesPage } from "./ResearchPages.jsx";
 
 /**
  * Personal Project Portfolio — Dark Only (No Category or Tag Filters)
@@ -8,6 +9,49 @@ import QRCode from "qrcode";
  */
 
 const PROJECTS = [
+  {
+    id: "battery-rul-nn",
+    title: "Battery RUL with a 4 → 3 → 1 Neural Network",
+    description:
+      "A neural network built from scratch (hand-derived gradients) that predicts how many cycles a Li-ion battery has left. Half the error of linear regression on unseen batteries.",
+    summary:
+      "Predicts a battery's remaining useful life (cycles left) from four measurements of one cycle, using the HNEI dataset of 14 batteries run to end of life. The network, cost function, gradients and updates are all written out by hand and traced on a single example, then trained on 10 batteries and tested on 2 it never saw.",
+    highlights: [
+      "Test RMSE of 51 cycles vs 104 for linear regression on 2 held-out batteries",
+      "19 parameters trained with gradient descent; step size chosen by comparing α = 0.0003, 0.001, 0.004",
+      "Cycle count deliberately left out so the network has to learn from the battery's health signals",
+    ],
+    tags: ["Neural Networks", "Python", "NumPy", "Batteries"],
+    notebook: "HNEI_RUL_NN_4_3_1",
+    image: `${import.meta.env.BASE_URL}research/battery-rul/thumbs/rul-nn-431.jpg`,
+  },
+  {
+    id: "battery-feature-groups",
+    title: "Which Battery Features Predict RUL Best?",
+    description:
+      "A probabilistic network that outputs a predicted RUL with an uncertainty band, used to rank 7 battery measurements by held-out log likelihood.",
+    summary:
+      "The network outputs a mean and a standard deviation for remaining useful life and is trained on negative log likelihood. I compared hand-picked feature groups (capacity, resistance, charging) and ran backward elimination to rank all 7 measurements, then scored the winning group once on two test batteries.",
+    highlights: [
+      "Discharge time was the most important feature: last one standing in backward elimination",
+      "7 measured features hold about 4 features' worth of information",
+      "Test RMSE 54 cycles, with 85% of test points inside the ±2σ band",
+    ],
+    tags: ["Machine Learning", "Feature Selection", "Uncertainty", "Batteries"],
+    notebook: "HNEI_Feature_Groups_Likelihood",
+    image: `${import.meta.env.BASE_URL}research/battery-rul/thumbs/feature-groups.jpg`,
+  },
+  {
+    id: "battery-research-update",
+    title: "Battery Capacity Prediction: Research Update",
+    description:
+      "Slides from my research update: predicting the capacity of an unseen NASA battery with linear regression, the normal equation and gradient descent.",
+    summary:
+      "Research update presented to Dr. Hu. Using the NASA battery aging dataset, I trained linear models on 3 batteries and tested on the 4th, adding inputs one at a time (cycle, average voltage, temperature rise), and compared finding θ with the normal equation versus gradient descent.",
+    tags: ["Linear Regression", "Gradient Descent", "Presentation"],
+    slideCount: 14,
+    image: `${import.meta.env.BASE_URL}research/battery-rul/slides/slide-01.jpg`,
+  },
   {
     id: "leetcode-problems",
     title: "Leetcode problems",
@@ -1597,6 +1641,8 @@ function Sudoku6x6() {
 function ProjectDetail({ id }) {
   const p = PROJECTS.find((x) => x.id === id);
   if (!p) return <p className="text-zinc-400">Project not found.</p>;
+  if (p.notebook) return <NotebookPage p={p} />;
+  if (p.slideCount) return <SlidesPage p={p} />;
   if (p.id === "sudoku-solver") {
     return (
       <div className="space-y-6">
